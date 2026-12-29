@@ -19,7 +19,8 @@ struct Displays {
         online.map { id in
             let mode = CGDisplayCopyDisplayMode(id)
             let kind = CGDisplayIsBuiltin(id) != 0 ? "internal" : "other"
-            return "\(kind)=\(id) \(mode?.width ?? 0)x\(mode?.height ?? 0) main=\(CGDisplayIsMain(id)) active=\(CGDisplayIsActive(id)) asleep=\(CGDisplayIsAsleep(id)) mirrorOf=\(CGDisplayMirrorsDisplay(id))"
+            return "\(kind)=\(id) \(mode?.width ?? 0)x\(mode?.height ?? 0) main=\(CGDisplayIsMain(id)) " +
+                "active=\(CGDisplayIsActive(id)) asleep=\(CGDisplayIsAsleep(id)) mirrorOf=\(CGDisplayMirrorsDisplay(id))"
         }.joined(separator: ", ")
     }
 }

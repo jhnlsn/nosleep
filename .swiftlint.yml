@@ -1,0 +1,7 @@
+# Linux swiftlint-static has no SourceKit.
+disabled_rules: [statement_position]
+identifier_name:
+  excluded: [ac, id]
+line_length: 150
+function_parameter_count: 8
+cyclomatic_complexity: 12
