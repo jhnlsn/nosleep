@@ -83,10 +83,10 @@ final class Agent: NSObject {
         let domain = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching("IOPMrootDomain"))
         guard domain != 0 else { return }
         defer { IOObjectRelease(domain) }
-        guard let p = IONotificationPortCreate(kIOMainPortDefault) else { return }
-        port = p
-        IONotificationPortSetDispatchQueue(p, .main)
-        let result = IOServiceAddInterestNotification(p, domain, kIOGeneralInterest, { context, _, _, _ in
+        guard let notificationPort = IONotificationPortCreate(kIOMainPortDefault) else { return }
+        port = notificationPort
+        IONotificationPortSetDispatchQueue(notificationPort, .main)
+        let result = IOServiceAddInterestNotification(notificationPort, domain, kIOGeneralInterest, { context, _, _, _ in
             guard let context else { return }
             Unmanaged<Agent>.fromOpaque(context).takeUnretainedValue().schedule()
         }, ctx, &interest)

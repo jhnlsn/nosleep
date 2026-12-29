@@ -78,15 +78,15 @@ final class PowerPolicyTests: XCTestCase {
     func testInconclusiveFinalReadingDoesNotSleepOrSpinForever() {
         XCTAssertEqual(sample(.ac), .keepAwake)
         XCTAssertEqual(sample(.battery), .confirmUnplug)
-        for i in 1...3 {
+        for attempt in 1...3 {
             XCTAssertEqual(sample(.battery), .confirmUnplug)
             XCTAssertEqual(sample(.battery, confirming: true), .requestSleep)
             XCTAssertEqual(policy.finishRequest(released: true) {
-                .attempt(lidClosed: i == 1 ? nil : true, source: i == 1 ? .battery : .unknown) {
+                .attempt(lidClosed: attempt == 1 ? nil : true, source: attempt == 1 ? .battery : .unknown) {
                     XCTFail("Inconclusive reading")
                     return true
                 }
-            }, i == 3 ? .allowSleep : .confirmUnplug)
+            }, attempt == 3 ? .allowSleep : .confirmUnplug)
         }
         XCTAssertEqual(sample(.battery, confirming: true), .allowSleep)
         XCTAssertEqual(sample(.ac), .keepAwake)
