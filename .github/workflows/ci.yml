@@ -50,6 +50,14 @@ jobs:
       - run: swiftc -typecheck Tools/InteractionCheck.swift
       - run: plutil -lint launchd/*.plist
 
+  package:
+    runs-on: macos-26
+    permissions:
+      contents: read
+    steps:
+      - *checkout
+      - run: scripts/package.sh v0.0.0
+
   audit:
     runs-on: ubuntu-24.04
     permissions:
@@ -149,7 +157,7 @@ jobs:
 
   pr-checks:
     if: always() && github.event_name == 'pull_request'
-    needs: [lint, test, build, audit, dependency-review, secrets, actionlint, codeql]
+    needs: [lint, test, build, package, audit, dependency-review, secrets, actionlint, codeql]
     runs-on: ubuntu-24.04
     steps:
       - name: Require every PR job to succeed

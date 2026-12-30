@@ -161,13 +161,17 @@ final class Agent: NSObject {
     }
 }
 
-if CommandLine.arguments.dropFirst() == ["--status"] {
+let arguments = CommandLine.arguments.dropFirst()
+if arguments == ["--version"] || arguments == ["--status"] {
+    let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
+    print("NoSleep \(version ?? "source")")
+    if arguments == ["--version"] { exit(0) }
     print(summary())
     print("Virtual display API available: \(StandbyDisplay.isAvailable())")
     exit(0)
 }
 guard CommandLine.arguments.count == 1 || CommandLine.arguments.dropFirst() == ["--no-mirror"] else {
-    fputs("Usage: NoSleepAgent [--status | --no-mirror]\n", stderr)
+    fputs("Usage: NoSleepAgent [--version | --status | --no-mirror]\n", stderr)
     exit(64)
 }
 NSApplication.shared.setActivationPolicy(.prohibited)
