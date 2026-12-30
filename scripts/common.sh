@@ -41,6 +41,37 @@ check_installer() {
     fi
 }
 
+# Shared with the archive check. Only write to the caller's temporary directory.
+stage_payload() {
+    local dest=$1 build=$2 mirror=$3 name binary
+    local binaries=bin
+    if [[ -f Package.swift ]]; then
+        binaries=.build/release
+        if $build; then swift build -c release; fi
+    else
+        [[ -d bin && ! -L bin ]] || die "Missing or invalid release bin directory."
+    fi
+
+    mkdir "$dest"
+    for name in NoSleepDaemon NoSleepAgent; do
+        binary="$binaries/$name"
+        [[ -f "$binary" && ! -L "$binary" && -x "$binary" ]] || die "Missing or invalid $binary."
+        cp "$binary" "$dest/"
+        if [[ $binaries == bin || $(uname -m) == arm64 ]]; then
+            codesign --verify --all-architectures "$dest/$name"
+        fi
+    done
+    printf '%s\n' "$UID" > "$dest/owner.uid"
+    for name in "$daemon_label" "$agent_label"; do
+        [[ -f launchd/$name.plist && ! -L launchd/$name.plist ]] || die "Invalid $name.plist."
+        cp "launchd/$name.plist" "$dest/"
+    done
+    if ! $mirror; then
+        plutil -insert ProgramArguments.1 -string --no-mirror "$dest/$agent_label.plist"
+    fi
+    plutil -lint "$dest/"*.plist
+}
+
 job_loaded() {
     launchctl print "$1" >/dev/null 2>&1
 }

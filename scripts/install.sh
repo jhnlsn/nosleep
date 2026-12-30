@@ -14,30 +14,13 @@ for arg in "$@"; do
 done
 
 check_installer
-if $build; then
-    swift build -c release
-fi
 
 # Stage artifacts as the user. Never run a compiler or package script as root.
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
 new="$stage/new"
 old="$stage/old"
-mkdir "$new"
-for name in NoSleepDaemon NoSleepAgent; do
-    binary=".build/release/$name"
-    [[ -f "$binary" && -x "$binary" ]] || die "Missing $binary. Build the release first."
-    cp "$binary" "$new/"
-    if [[ $(uname -m) == arm64 ]]; then
-        codesign --verify "$new/$name"
-    fi
-done
-printf '%s\n' "$UID" > "$new/owner.uid"
-cp "launchd/$daemon_label.plist" "launchd/$agent_label.plist" "$new/"
-if ! $mirror; then
-    plutil -insert ProgramArguments.1 -string --no-mirror "$new/$agent_label.plist"
-fi
-plutil -lint "$new/"*.plist
+stage_payload "$new" "$build" "$mirror"
 
 # Save the old files separately from the set of loaded jobs. An upgrade may
 # start with one job stopped, or fail after unloading only the first job.
